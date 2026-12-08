@@ -8,7 +8,7 @@ from typing import Dict, Any, Optional, Union
 import pandas as pd
 from pathlib import Path
 
-from datafawn.pipeline import PoseEstimator
+from quadrophonic.pipeline import PoseEstimator
 
 
 # =============== POSE ESTIMATORS =============== #

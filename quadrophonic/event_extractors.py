@@ -8,8 +8,8 @@ from typing import Dict, Any, Optional
 import pandas as pd
 from pathlib import Path
 
-from datafawn.pipeline import EventExtractor
-from datafawn.event_extraction.zeni import zeni_algorithm
+from quadrophonic.pipeline import EventExtractor
+from quadrophonic.event_extraction.zeni import zeni_algorithm
 
 
 class ZeniExtractor(EventExtractor):

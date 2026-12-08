@@ -6,7 +6,7 @@ EXAMPLE_VIDEO_PATH = 'processed_vids\\deer2_superanimal_quadruped_hrnet_w32_fast
 
 
 # =============== POSE ESTIMATORS =============== #
-dlc_estimator = datafawn.DeepLabCutPoseEstimator(
+dlc_estimator = quadrophonic.DeepLabCutPoseEstimator(
     model_name='superanimal_quadruped',
     detector_name='fasterrcnn_resnet50_fpn_v2',
     hrnet_model='hrnet_w32',
@@ -25,9 +25,9 @@ reference_map = {
     'tail_base': ['back_left_paw', 'back_right_paw']
 }
 
-rel_pp = datafawn.RelativePawPositionPostprocessor()
+rel_pp = quadrophonic.RelativePawPositionPostprocessor()
 
-error_pp = datafawn.ErrorPostprocessor(
+error_pp = quadrophonic.ErrorPostprocessor(
     bodyparts=rel_paws,
     use_velocity=True,
     use_likelihood=True,
@@ -40,7 +40,7 @@ error_pp = datafawn.ErrorPostprocessor(
 
 
 # =============== EVENT EXTRACTORS =============== #
-zeni_extractor = datafawn.ZeniExtractor(
+zeni_extractor = quadrophonic.ZeniExtractor(
     smooth_window_size=5,
     prominence_percentage=0.08,
     orientation_likelihood_threshold=0.0,
@@ -49,7 +49,7 @@ zeni_extractor = datafawn.ZeniExtractor(
 )
 
 # Create pipeline
-pipeline = datafawn.EventDetectionPipeline(
+pipeline = quadrophonic.EventDetectionPipeline(
     pose_estimator=dlc_estimator,
     postprocessors=[rel_pp, error_pp],
     event_extractors=[zeni_extractor]

@@ -8,7 +8,7 @@ Postprocessing cleans and transforms the raw pose data to make it suitable for e
 
 Detects and corrects errors in the pose estimation data. It can use velocity, likelihood, and geometric distance to identify unlikely poses.
 
-**Location:** `datafawn.postprocessors`
+**Location:** `quadrophonic.postprocessors`
 
 #### Initialization Parameters
 
@@ -25,7 +25,7 @@ Detects and corrects errors in the pose estimation data. It can use velocity, li
 #### Usage Example
 
 ```python
-from datafawn import ErrorPostprocessor
+from quadrophonic import ErrorPostprocessor
 
 error_pp = ErrorPostprocessor(
     bodyparts=['front_left_paw', 'front_right_paw'],
@@ -38,7 +38,7 @@ error_pp = ErrorPostprocessor(
 
 Calculates the position of paws relative to other body parts (like the hips or shoulders) rather than absolute screen coordinates. This is often robust for detecting events like foot strikes.
 
-**Location:** `datafawn.postprocessors`
+**Location:** `quadrophonic.postprocessors`
 
 #### Initialization Parameters
 
@@ -47,7 +47,7 @@ This class takes no initialization parameters.
 #### Usage Example
 
 ```python
-from datafawn import RelativePawPositionPostprocessor
+from quadrophonic import RelativePawPositionPostprocessor
 
 rel_pp = RelativePawPositionPostprocessor()
 ```

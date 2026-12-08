@@ -8,7 +8,7 @@ Event extraction identifies specific behaviors or occurrences from the postproce
 
 Implements a simplified version of the Zeni algorithm to detect foot strikes. It looks for peaks and troughs in the movement data to identify when a paw hits the ground.
 
-**Location:** `datafawn.event_extractors`
+**Location:** `quadrophonic.event_extractors`
 
 #### Initialization Parameters
 
@@ -24,7 +24,7 @@ Implements a simplified version of the Zeni algorithm to detect foot strikes. It
 #### Usage Example
 
 ```python
-from datafawn import ZeniExtractor
+from quadrophonic import ZeniExtractor
 
 extractor = ZeniExtractor(
     smooth_window_size=5,

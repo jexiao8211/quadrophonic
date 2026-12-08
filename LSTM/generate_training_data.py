@@ -5,10 +5,10 @@ import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from datafawn.event_extractors import *
-from datafawn.pipeline import *
-from datafawn.pose_estimators import *
-from datafawn.postprocessors import *
+from quadrophonic.event_extractors import *
+from quadrophonic.pipeline import *
+from quadrophonic.pose_estimators import *
+from quadrophonic.postprocessors import *
 
 if torch.cuda.is_available():
     device = torch.device('cuda')

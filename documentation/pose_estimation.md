@@ -8,7 +8,7 @@ The pose estimation stage tracks body parts in videos using DeepLabCut models. T
 
 A wrapper around DeepLabCut's SuperAnimal inference models. It handles the loading of models and running inference on video files.
 
-**Location:** `datafawn.pose_estimators`
+**Location:** `quadrophonic.pose_estimators`
 
 #### Initialization Parameters
 
@@ -24,7 +24,7 @@ A wrapper around DeepLabCut's SuperAnimal inference models. It handles the loadi
 #### Usage Example
 
 ```python
-from datafawn import DeepLabCutPoseEstimator
+from quadrophonic import DeepLabCutPoseEstimator
 
 estimator = DeepLabCutPoseEstimator(
     model_name='superanimal_quadruped',

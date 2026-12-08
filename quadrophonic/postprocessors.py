@@ -4,16 +4,16 @@ Concrete implementations for the event detection pipeline.
 These classes wrap existing functions to make them compatible with the pipeline.
 """
 
-from datafawn.pipeline import Postprocessor
+from quadrophonic.pipeline import Postprocessor
 import pandas as pd
 import numpy as np
 from typing import List, Optional, Dict, Any
-from datafawn.postprocessing.error_mask import (
+from quadrophonic.postprocessing.error_mask import (
     detect_velocity_errors,
     detect_likelihood_errors,
     detect_distance_errors
 )
-from datafawn.postprocessing.norm import paw_to_relative_position
+from quadrophonic.postprocessing.norm import paw_to_relative_position
 
 class ErrorPostprocessor(Postprocessor):
     """
