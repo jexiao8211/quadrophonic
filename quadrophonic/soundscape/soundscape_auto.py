@@ -13,13 +13,13 @@ from moviepy.video.io.VideoFileClip import VideoFileClip
 from moviepy.audio.io.AudioFileClip import AudioFileClip
 from moviepy.audio.AudioClip import CompositeAudioClip
 
-from datafawn.soundscape.audio_utils import (
+from quadrophonic.soundscape.audio_utils import (
     frame_to_timestamp,
     create_sound_clip,
     audio_time_mirror,
     create_backing_track_with_speed_scaling,
 )
-from datafawn.soundscape.event_utils import (
+from quadrophonic.soundscape.event_utils import (
     get_speed_absolute,
     print_speed_stats,
     plot_speed_array,

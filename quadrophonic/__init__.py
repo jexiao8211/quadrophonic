@@ -4,7 +4,7 @@ Event Detection Pipeline
 A modular pipeline system for pose estimation, postprocessing, and event extraction.
 """
 
-from datafawn.pipeline import (
+from quadrophonic.pipeline import (
     EventDetectionPipeline,
     PoseEstimator,
     Postprocessor,
@@ -12,25 +12,25 @@ from datafawn.pipeline import (
     SoundScapeGenerator
 )
 
-from datafawn.pose_estimators import (
+from quadrophonic.pose_estimators import (
     DeepLabCutPoseEstimator
 )
 
-from datafawn.postprocessors import (
+from quadrophonic.postprocessors import (
     RelativePawPositionPostprocessor,
     ErrorPostprocessor
 )
 
-from datafawn.event_extractors import (
+from quadrophonic.event_extractors import (
     ZeniExtractor
 )
 
-from datafawn.soundscape_gen import (
+from quadrophonic.soundscape_gen import (
     SoundScapeFromConfig,
     SoundScapeAuto
 )
 
-from datafawn.vis import (
+from quadrophonic.vis import (
     plot_bodyparts_position
 )
 

@@ -1,16 +1,16 @@
-# DataFawn: Event Detection Pipeline
+# Quadrophonic: Event Detection Pipeline
 
 A modular, extensible pipeline system for pose estimation, postprocessing, event extraction, and soundscape generation from animal movement videos. Designed following SOLID principles with interchangeable components.
 
 ## Overview
 
-DataFawn transforms raw video footage into expressive, sonified visualizations by combining computer vision, signal processing, and audio synthesis. The system utilizes advanced pose estimation and event extraction techniques to create meaningful audio-visual representations of movement patterns.
+Quadrophonic transforms raw video footage into expressive, sonified visualizations by combining computer vision, signal processing, and audio synthesis. The system utilizes advanced pose estimation and event extraction techniques to create meaningful audio-visual representations of movement patterns.
 
 See demo! (inspired by this tiktok: https://www.tiktok.com/t/ZTrojbBUY/)
 
 https://github.com/user-attachments/assets/b73fa127-590f-459a-b1bc-fb111b1405c6
 
-**Project Purpose:** DataFawn enables users to generate expressive videos that translate movement data into interesting compositions. By detecting and analyzing behavioral events in animal movement videos, the pipeline creates synchronized soundscapes where each movement event triggers corresponding notes, producing a fun representation of motion.
+**Project Purpose:** Quadrophonic enables users to generate expressive videos that translate movement data into interesting compositions. By detecting and analyzing behavioral events in animal movement videos, the pipeline creates synchronized soundscapes where each movement event triggers corresponding notes, producing a fun representation of motion.
 
 The pipeline processes video footage through four stages:
 1. **Pose Estimation** - Track body parts using DeepLabCut SuperAnimal models
@@ -41,8 +41,8 @@ The pipeline is designed to be flexible: you can start from any stage if you alr
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd datafawn
+git clone https://github.com/jexiao8211/quadrophonic.git
+cd quadrophonic
 ```
 
 2. Create and activate the conda environment:
@@ -55,8 +55,8 @@ conda activate DEEPLABCUT
 
 3. Verify installation:
 ```python
-import datafawn
-print(datafawn.__version__ if hasattr(datafawn, '__version__') else "DataFawn installed")
+import quadrophonic
+print(quadrophonic.__version__ if hasattr(quadrophonic, '__version__') else "Quadrophonic installed")
 ```
 
 ## Quick Start
@@ -64,21 +64,21 @@ print(datafawn.__version__ if hasattr(datafawn, '__version__') else "DataFawn in
 ### Basic Example
 
 ```python
-import datafawn
+import quadrophonic
 import torch
 
 # Setup device (GPU recommended for pose estimation)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 # Create pipeline components
-pose_estimator = datafawn.DeepLabCutPoseEstimator(
+pose_estimator = quadrophonic.DeepLabCutPoseEstimator(
     model_name='superanimal_quadruped',
     device=device
 )
 
 postprocessors = [
-    datafawn.RelativePawPositionPostprocessor(),
-    datafawn.ErrorPostprocessor(
+    quadrophonic.RelativePawPositionPostprocessor(),
+    quadrophonic.ErrorPostprocessor(
         bodyparts=['front_left_paw', 'front_right_paw', 
                    'back_left_paw', 'back_right_paw'],
         use_velocity=True,
@@ -86,13 +86,13 @@ postprocessors = [
     )
 ]
 
-event_extractor = datafawn.ZeniExtractor(
+event_extractor = quadrophonic.ZeniExtractor(
     smooth_window_size=5,
     prominence_percentage=0.05
 )
 
 # Create pipeline
-pipeline = datafawn.EventDetectionPipeline(
+pipeline = quadrophonic.EventDetectionPipeline(
     pose_estimator=pose_estimator,
     postprocessors=postprocessors,
     event_extractors=[event_extractor]
@@ -229,7 +229,7 @@ batch_output/
 Uses DeepLabCut SuperAnimal models for pose estimation.
 
 ```python
-estimator = datafawn.DeepLabCutPoseEstimator(
+estimator = quadrophonic.DeepLabCutPoseEstimator(
     model_name='superanimal_quadruped',  # Model type
     detector_name='fasterrcnn_resnet50_fpn_v2',  # Detector
     hrnet_model='hrnet_w32',  # HRNet variant
@@ -250,7 +250,7 @@ estimator = datafawn.DeepLabCutPoseEstimator(
 Converts absolute paw coordinates to relative positions (relative to body reference points).
 
 ```python
-rel_pp = datafawn.RelativePawPositionPostprocessor()
+rel_pp = quadrophonic.RelativePawPositionPostprocessor()
 ```
 
 **Output:** Adds columns like `front_left_paw_rel`, `back_right_paw_rel`, etc.
@@ -260,7 +260,7 @@ rel_pp = datafawn.RelativePawPositionPostprocessor()
 Detects and corrects errors in pose data using multiple methods.
 
 ```python
-error_pp = datafawn.ErrorPostprocessor(
+error_pp = quadrophonic.ErrorPostprocessor(
     bodyparts=['front_left_paw', 'front_right_paw', 
                'back_left_paw', 'back_right_paw'],
     use_velocity=True,  # Detect erroneous jumps in velocity
@@ -287,7 +287,7 @@ error_pp = datafawn.ErrorPostprocessor(
 Detects foot strikes using the Zeni algorithm (simplified version).
 
 ```python
-zeni = datafawn.ZeniExtractor(
+zeni = quadrophonic.ZeniExtractor(
     smooth_window_size=5,  # Smoothing window
     prominence_percentage=0.05,  # Peak detection threshold
     orientation_likelihood_threshold=0.0,  # Min likelihood for orientation
@@ -325,7 +325,7 @@ config = {
     }
 }
 
-ss_gen = datafawn.SoundScapeFromConfig(soundscape_config=config)
+ss_gen = quadrophonic.SoundScapeFromConfig(soundscape_config=config)
 ```
 
 #### SoundScapeAuto
@@ -333,7 +333,7 @@ ss_gen = datafawn.SoundScapeFromConfig(soundscape_config=config)
 Automatically selects notes based on movement speed. Higher speeds trigger higher notes.
 
 ```python
-ss_auto = datafawn.SoundScapeAuto(
+ss_auto = quadrophonic.SoundScapeAuto(
     notes_folder='sounds/custom_tone',  # Folder with note files (C5.wav, D5.wav, etc.)
     std_dev=1.5,  # Randomness in note selection
     speed_threshold=6.0,  # Speed threshold for reverse effect
@@ -373,7 +373,7 @@ saved_paths = pipeline.save_results(results, "saved_results")
 
 ```python
 # Load previously saved results
-loaded = datafawn.EventDetectionPipeline.load_results("saved_results")
+loaded = quadrophonic.EventDetectionPipeline.load_results("saved_results")
 
 # Continue processing from loaded data
 results = pipeline.run(
@@ -406,10 +406,10 @@ for result in results_list:
 ### Plot Body Part Positions
 
 ```python
-import datafawn
+import quadrophonic
 
 # Plot X and Y positions over time
-fig = datafawn.plot_bodyparts_position(
+fig = quadrophonic.plot_bodyparts_position(
     pose_data=results['pose_data'],
     bodyparts=['front_left_paw', 'back_base'],
     scorer='superanimal_quadruped_hrnet_w32',
@@ -422,7 +422,7 @@ fig = datafawn.plot_bodyparts_position(
 ## Complete Example
 
 ```python
-import datafawn
+import quadrophonic
 import torch
 from pathlib import Path
 
@@ -430,14 +430,14 @@ from pathlib import Path
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 # Create components
-dlc_estimator = datafawn.DeepLabCutPoseEstimator(
+dlc_estimator = quadrophonic.DeepLabCutPoseEstimator(
     model_name='superanimal_quadruped',
     device=device
 )
 
-rel_pp = datafawn.RelativePawPositionPostprocessor()
+rel_pp = quadrophonic.RelativePawPositionPostprocessor()
 
-error_pp = datafawn.ErrorPostprocessor(
+error_pp = quadrophonic.ErrorPostprocessor(
     bodyparts=['front_left_paw', 'front_right_paw', 
                'back_left_paw', 'back_right_paw'],
     use_velocity=True,
@@ -446,7 +446,7 @@ error_pp = datafawn.ErrorPostprocessor(
     likelihood_kwargs={'min_likelihood': 0.5}
 )
 
-zeni_extractor = datafawn.ZeniExtractor(
+zeni_extractor = quadrophonic.ZeniExtractor(
     smooth_window_size=5,
     prominence_percentage=0.05
 )
@@ -460,17 +460,17 @@ soundscape_config = {
         'back_right_paw_strike': 'sounds/chime4.wav'
     }
 }
-ss_gen = datafawn.SoundScapeFromConfig(soundscape_config=soundscape_config)
+ss_gen = quadrophonic.SoundScapeFromConfig(soundscape_config=soundscape_config)
 
 # Option 2: Automatic speed-based soundscape
-ss_auto = datafawn.SoundScapeAuto(
+ss_auto = quadrophonic.SoundScapeAuto(
     notes_folder='sounds/custom_tone',
     speed_threshold=6.0,
     backing_track_path='sounds/calm_ambient_backing.wav'
 )
 
 # Create pipeline
-pipeline = datafawn.EventDetectionPipeline(
+pipeline = quadrophonic.EventDetectionPipeline(
     pose_estimator=dlc_estimator,
     postprocessors=[rel_pp, error_pp],
     event_extractors=[zeni_extractor],
@@ -511,7 +511,7 @@ print(f"Output files: {list(results['output_paths'].keys())}")
 ### Custom Postprocessor
 
 ```python
-from datafawn.pipeline import Postprocessor
+from quadrophonic.pipeline import Postprocessor
 import pandas as pd
 
 class MyPostprocessor(Postprocessor):
@@ -524,7 +524,7 @@ class MyPostprocessor(Postprocessor):
 ### Custom Event Extractor
 
 ```python
-from datafawn.pipeline import EventExtractor
+from quadrophonic.pipeline import EventExtractor
 from typing import Dict, Any
 
 class MyExtractor(EventExtractor):
@@ -540,7 +540,7 @@ class MyExtractor(EventExtractor):
 ### Custom Pose Estimator
 
 ```python
-from datafawn.pipeline import PoseEstimator
+from quadrophonic.pipeline import PoseEstimator
 from pathlib import Path
 import pandas as pd
 
@@ -553,7 +553,7 @@ class MyPoseEstimator(PoseEstimator):
 ### Custom Soundscape Generator
 
 ```python
-from datafawn.pipeline import SoundScapeGenerator
+from quadrophonic.pipeline import SoundScapeGenerator
 from typing import Dict, Any, Optional, Union
 from pathlib import Path
 
@@ -580,7 +580,7 @@ class MySoundScapeGenerator(SoundScapeGenerator):
 ## File Structure
 
 ```
-datafawn/
+quadrophonic/
 ├── __init__.py                    # Package exports
 ├── pipeline.py                    # Core pipeline and base classes
 ├── pose_estimators.py             # Pose estimation implementations

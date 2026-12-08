@@ -7,9 +7,9 @@ These classes wrap existing functions to make them compatible with the pipeline.
 from typing import Dict, Any, Optional, Union
 from pathlib import Path
 
-from datafawn.pipeline import SoundScapeGenerator
-from datafawn.soundscape.soundscape_from_config import generate_soundscape_from_config
-from datafawn.soundscape.soundscape_auto import soundscape_auto
+from quadrophonic.pipeline import SoundScapeGenerator
+from quadrophonic.soundscape.soundscape_from_config import generate_soundscape_from_config
+from quadrophonic.soundscape.soundscape_auto import soundscape_auto
 
 class SoundScapeAuto(SoundScapeGenerator):
     """

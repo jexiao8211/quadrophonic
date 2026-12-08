@@ -8,7 +8,7 @@ Soundscape generation takes the extracted events and the original video to creat
 
 Automatically selects musical notes based on the speed of movement. Faster movement triggers higher notes, and movement exceeding a threshold can trigger special effects like audio reversal.
 
-**Location:** `datafawn.soundscape_gen`
+**Location:** `quadrophonic.soundscape_gen`
 
 #### Initialization Parameters
 
@@ -25,7 +25,7 @@ Automatically selects musical notes based on the speed of movement. Faster movem
 #### Usage Example
 
 ```python
-from datafawn import SoundScapeAuto
+from quadrophonic import SoundScapeAuto
 
 auto_gen = SoundScapeAuto(
     notes_folder='sounds/piano',
@@ -37,7 +37,7 @@ auto_gen = SoundScapeAuto(
 
 Maps specific event types to specific sound files using a configuration dictionary. This allows for manual control over which sound plays for each event.
 
-**Location:** `datafawn.soundscape_gen`
+**Location:** `quadrophonic.soundscape_gen`
 
 #### Initialization Parameters
 
@@ -64,7 +64,7 @@ config = {
 #### Usage Example
 
 ```python
-from datafawn import SoundScapeFromConfig
+from quadrophonic import SoundScapeFromConfig
 
 manual_gen = SoundScapeFromConfig(soundscape_config=my_config)
 ```

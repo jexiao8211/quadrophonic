@@ -11,7 +11,7 @@ from moviepy.video.io.VideoFileClip import VideoFileClip
 from moviepy.audio.io.AudioFileClip import AudioFileClip
 from moviepy.audio.AudioClip import CompositeAudioClip
 
-from datafawn.soundscape.audio_utils import (
+from quadrophonic.soundscape.audio_utils import (
     frame_to_timestamp,
     create_backing_track,
     create_sound_clip,
