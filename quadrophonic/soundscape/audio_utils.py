@@ -137,7 +137,7 @@ def create_backing_track(backing_track_path, video_duration, volume=1.0):
         except Exception as e:
             backing_clip.close()
             raise RuntimeError(f"Could not loop backing track: {e}") from e
-        backing_clip.close()
+        # Leave the original open: every loop still reads from it
         backing_clip = looped_clip
     
     # If backing track is longer, crop it

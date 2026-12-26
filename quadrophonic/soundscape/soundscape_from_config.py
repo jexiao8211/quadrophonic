@@ -196,7 +196,9 @@ def generate_soundscape_from_config(
     for clip in all_audio_clips:
         clip.close()
     if backing_track_clip is not None:
-        backing_track_clip.close()
+        # A looped track is a composite, and closing a composite leaves its parts open
+        for clip in getattr(backing_track_clip, 'clips', [backing_track_clip]):
+            clip.close()
     
     print(f"Done! Output saved to: {output_path}")
     return str(output_path)
