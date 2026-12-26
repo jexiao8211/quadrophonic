@@ -1,9 +1,3 @@
-"""
-Concrete implementations for the event detection pipeline.
-
-These classes wrap existing functions to make them compatible with the pipeline.
-"""
-
 from typing import Dict, Any, Optional, Union
 from pathlib import Path
 
@@ -13,9 +7,9 @@ from quadrophonic.soundscape.soundscape_auto import soundscape_auto
 
 class SoundScapeAuto(SoundScapeGenerator):
     """
-    Soundscape generator that creates audio overlays from event data based on configuration.
+    Soundscape generator that picks a note for each event from the movement speed.
     
-    Wraps the generate_soundscape_from_config function.
+    Wraps the soundscape_auto function.
     """
 
     def __init__(
@@ -50,7 +44,7 @@ class SoundScapeAuto(SoundScapeGenerator):
         backing_track_path : str or Path, optional
             Path to backing track audio file. If provided, the backing track volume
             will be continuously scaled by the speed_array (louder when faster).
-        backing_track_base_volume : float, default=0.5
+        backing_track_base_volume : float, default=1.0
             Minimum volume when speed is 0.0, relative to original sound level.
         backing_track_max_volume : float, default=1.0
             Maximum volume when speed reaches threshold, relative to original sound level.
@@ -81,33 +75,7 @@ class SoundScapeAuto(SoundScapeGenerator):
         events_dict: Dict[str, Any], 
         output_path: Optional[Union[str, Path]] = None
     ) -> str:
-        """
-        Add sounds for detected events to a video.
-        
-        Iterates through all individuals and adds sounds for each event type
-        based on the event_sound_map in the config.
-        
-        Parameters
-        -----------
-        input_video_path : str or Path
-            Path to input video file
-        events_dict : Dict
-            Dictionary of events from the pipeline.
-            Structure: {(scorer, individual): {event_type: [frame_numbers]}}
-            Example: {
-                ('scorer1', 'animal0'): {
-                    'front_left_paw_strike': [10, 50, 90],
-                    'back_right_paw_strike': [30, 70, 110]
-                }
-            }
-        output_path : str or Path, optional
-            Path for output video. If None, generates default path.
-        
-        Returns
-        -------
-        str
-            Path to the output video file
-        """
+        """Add speed-based notes to a video. See soundscape_auto."""
         return soundscape_auto(
             input_video_path=input_video_path,
             events_dict=events_dict,
@@ -156,33 +124,7 @@ class SoundScapeFromConfig(SoundScapeGenerator):
         events_dict: Dict[str, Any], 
         output_path: Optional[Union[str, Path]] = None
     ) -> str:
-        """
-        Add sounds for detected events to a video.
-        
-        Iterates through all individuals and adds sounds for each event type
-        based on the event_sound_map in the config.
-        
-        Parameters
-        -----------
-        input_video_path : str or Path
-            Path to input video file
-        events_dict : Dict
-            Dictionary of events from the pipeline.
-            Structure: {(scorer, individual): {event_type: [frame_numbers]}}
-            Example: {
-                ('scorer1', 'animal0'): {
-                    'front_left_paw_strike': [10, 50, 90],
-                    'back_right_paw_strike': [30, 70, 110]
-                }
-            }
-        output_path : str or Path, optional
-            Path for output video. If None, generates default path.
-        
-        Returns
-        -------
-        str
-            Path to the output video file
-        """
+        """Add configured sounds to a video. See generate_soundscape_from_config."""
         return generate_soundscape_from_config(
             input_video_path=input_video_path,
             events_dict=events_dict,

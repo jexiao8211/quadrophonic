@@ -24,33 +24,27 @@ def detect_velocity_errors(df, bodyparts, threshold_pixels=50, window_size=5):
     error_df : pd.DataFrame
         DataFrame with MultiIndex columns (scorer, individual, bodypart) containing boolean error flags
     """
-    # Get all unique (scorer, individual) combinations
     scorers = df.columns.get_level_values(0).unique()
     individuals = df.columns.get_level_values(1).unique()
 
     
-    # Build MultiIndex for output columns
     error_columns = pd.MultiIndex.from_product(
         [scorers, individuals, bodyparts],
         names=['scorer', 'individual', 'bodypart']
     )
     error_df = pd.DataFrame(False, index=df.index, columns=error_columns)
     
-    # Process each (scorer, individual) combination
     for scorer_name in scorers:
         for individual_name in individuals:
             try:
-                # Extract all data efficiently using pandas MultiIndex slicing
                 x_data = df.xs((scorer_name, individual_name), level=[0, 1], axis=1).xs('x', level='coords', axis=1)[bodyparts]
                 y_data = df.xs((scorer_name, individual_name), level=[0, 1], axis=1).xs('y', level='coords', axis=1)[bodyparts]
                 likelihood_data = df.xs((scorer_name, individual_name), level=[0, 1], axis=1).xs('likelihood', level='coords', axis=1)[bodyparts]
                 
-                # Convert to numpy for fast computation
                 x_arr = x_data.values  # Shape: (n_frames, n_bodyparts)
                 y_arr = y_data.values
                 likelihood_arr = likelihood_data.values
                 
-                # Vectorized velocity calculation
                 dx = np.abs(np.diff(x_arr, axis=0, prepend=x_arr[0:1]))
                 dy = np.abs(np.diff(y_arr, axis=0, prepend=y_arr[0:1]))
                 velocity = np.sqrt(dx**2 + dy**2)
@@ -59,10 +53,8 @@ def detect_velocity_errors(df, bodyparts, threshold_pixels=50, window_size=5):
                 velocity_df = pd.DataFrame(velocity, index=df.index, columns=bodyparts)
                 velocity_smooth = velocity_df.rolling(window=window_size, center=True).median()
                 
-                # Vectorized error detection: (velocity > threshold) & (likelihood > 0.1)
                 errors = (velocity_smooth.values > threshold_pixels) & (likelihood_arr > 0.1)
                 
-                # Store results in the output DataFrame
                 for i, bodypart in enumerate(bodyparts):
                     error_df[(scorer_name, individual_name, bodypart)] = errors[:, i]
             except (KeyError, IndexError):
@@ -109,13 +101,10 @@ def detect_likelihood_errors(df, bodyparts, min_likelihood=0.5):
     for scorer_name in scorers:
         for individual_name in individuals:
             try:
-                # Extract all likelihood data efficiently
                 likelihood_data = df.xs((scorer_name, individual_name), level=[0, 1], axis=1).xs('likelihood', level='coords', axis=1)[bodyparts]
                 
-                # Convert to numpy for fast computation
                 likelihood_arr = likelihood_data.values
                 
-                # Vectorized error detection: likelihood < min_likelihood
                 errors = likelihood_arr < min_likelihood
                 
                 # Store results in the output DataFrame
@@ -169,24 +158,18 @@ def detect_distance_errors(df, bodyparts, reference_map,
     for scorer_name in scorers:
         for individual_name in individuals:
             try:
-                # Initialize temporary DataFrame for this (scorer, individual) combination
                 temp_error_df = pd.DataFrame(False, index=df.index, columns=bodyparts)
                 
-                # Process each reference point and its associated bodyparts
                 for ref_point, ref_bodyparts in reference_map.items():
-                    # Extract reference point coordinates
                     ref_x = df[(scorer_name, individual_name, ref_point, 'x')].values  # Shape: (n_frames,)
                     ref_y = df[(scorer_name, individual_name, ref_point, 'y')].values  # Shape: (n_frames,)
                     
-                    # Extract all bodypart data for this reference point vectorized
                     x_data = df.xs((scorer_name, individual_name), level=[0, 1], axis=1).xs('x', level='coords', axis=1)[ref_bodyparts]
                     y_data = df.xs((scorer_name, individual_name), level=[0, 1], axis=1).xs('y', level='coords', axis=1)[ref_bodyparts]
                     
-                    # Convert to numpy for fast computation
                     x_arr = x_data.values  # Shape: (n_frames, n_ref_bodyparts)
                     y_arr = y_data.values
                     
-                    # Vectorized distance calculation
                     # Broadcast reference point to match bodyparts shape
                     ref_x_broadcast = ref_x[:, np.newaxis]  # Shape: (n_frames, 1)
                     ref_y_broadcast = ref_y[:, np.newaxis]  # Shape: (n_frames, 1)
@@ -195,10 +178,8 @@ def detect_distance_errors(df, bodyparts, reference_map,
                     dy = y_arr - ref_y_broadcast
                     distance = np.sqrt(dx**2 + dy**2)
                     
-                    # Vectorized error detection: (distance > max_distance)
                     errors = (distance > max_distance)
                     
-                    # Store results in the temporary DataFrame
                     temp_error_df[ref_bodyparts] = errors
                 
                 # Store results in the output DataFrame

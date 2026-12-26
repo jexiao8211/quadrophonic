@@ -60,7 +60,6 @@ def generate_soundscape_from_config(
     event_sound_map = soundscape_config['event_sound_map']
     backing_track = soundscape_config.get('backing_track')
     
-    # Get volume settings from config, with defaults
     volume_config = soundscape_config.get('volume', {})
     backing_volume = volume_config.get('backing_track', 1.0)
     event_sounds_volume = volume_config.get('event_sounds', 1.0)
@@ -80,18 +79,14 @@ def generate_soundscape_from_config(
     print(f"Video FPS: {video_fps}")
     print(f"Video duration: {video.duration:.2f} seconds")
     
-    # Create audio clips for all events from all individuals
     all_audio_clips = []
     
-    # Iterate through all individuals
     for (scorer, individual), event_dict in events_dict.items():
         print(f"\n{'='*60}")
         print(f"Processing individual: {individual} (scorer: {scorer})")
         print(f"{'='*60}")
         
-        # Iterate through each event type for this individual
         for event_name, strike_frames in event_dict.items():
-            # Check if this event type has a sound mapped
             if event_name not in event_sound_map:
                 print(f"  Skipping {event_name}: no sound file mapped")
                 continue
@@ -107,17 +102,14 @@ def generate_soundscape_from_config(
 
             print(f"    Found {len(strike_frames)} strikes")
             
-            # Convert frame numbers to timestamps
             strike_times = [frame_to_timestamp(frame, video_fps) for frame in strike_frames]
             print(f"    Strike timestamps: {[f'{t:.2f}s' for t in strike_times[:3]]}..." if len(strike_times) > 3 else f"    Strike timestamps: {[f'{t:.2f}s' for t in strike_times]}")
             
-            # Load sound file to get its duration
             sound_clip_template = AudioFileClip(str(sound_path))
             sound_duration = sound_clip_template.duration
             sound_clip_template.close()
             print(f"    Sound duration: {sound_duration:.2f} seconds")
             
-            # Create audio clips for each strike
             event_audio_clips = []
             for strike_time in strike_times:
                 clip = create_sound_clip(
@@ -135,7 +127,6 @@ def generate_soundscape_from_config(
     
     print(f"\nTotal audio clips created: {len(all_audio_clips)}")
     
-    # Prepare backing track if provided
     backing_track_clip = None
     if backing_track:
         print(f"\n{'='*60}")
@@ -150,10 +141,8 @@ def generate_soundscape_from_config(
     if backing_track_clip is not None:
         audio_clips_to_composite.append(backing_track_clip)
     
-    # Add original video audio if present
     if video.audio is not None:
         original_audio = video.audio
-        # Apply volume adjustment if needed
         if original_video_volume != 1.0:
             original_audio = original_audio.with_volume_scaled(original_video_volume)
             print(f"Original video audio volume set to {original_video_volume * 100:.0f}%")

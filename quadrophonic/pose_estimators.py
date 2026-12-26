@@ -1,17 +1,9 @@
-"""
-Concrete implementations for the event detection pipeline.
-
-These classes wrap existing functions to make them compatible with the pipeline.
-"""
-
 from typing import Dict, Any, Optional, Union
 import pandas as pd
 from pathlib import Path
 
 from quadrophonic.pipeline import PoseEstimator
 
-
-# =============== POSE ESTIMATORS =============== #
 
 class DeepLabCutPoseEstimator(PoseEstimator):
     """
@@ -87,7 +79,6 @@ class DeepLabCutPoseEstimator(PoseEstimator):
         video_path = Path(video_path)
         videotype = video_path.suffix
         
-        # Get device
         if self.device is None:
             if torch.cuda.is_available():
                 device = torch.device('cuda')
@@ -98,7 +89,6 @@ class DeepLabCutPoseEstimator(PoseEstimator):
         else:
             device = torch.device(self.device)
         
-        # Run inference with instance parameters
         processed_videos = deeplabcut.video_inference_superanimal(
             [video_path],
             self.model_name,
@@ -112,7 +102,6 @@ class DeepLabCutPoseEstimator(PoseEstimator):
             **kwargs
         )
         
-        # Load the resulting H5 file
         # DeepLabCut creates files like: {video_name}_{model_info}.h5
         video_stem = video_path.stem
         h5_pattern = f"{video_stem}_{self.model_name}_{self.hrnet_model}_{self.detector_name}_*.h5"
@@ -126,7 +115,6 @@ class DeepLabCutPoseEstimator(PoseEstimator):
                 f"in {dest_path}"
             )
         
-        # Load the first matching file
         h5_file = h5_files[0]
         pose_data = pd.read_hdf(h5_file)
         pose_data = pose_data.sort_index(axis=1)

@@ -15,7 +15,6 @@ from moviepy.audio.AudioClip import CompositeAudioClip
 
 from quadrophonic.soundscape.audio_utils import (
     frame_to_timestamp,
-    create_sound_clip,
     audio_time_mirror,
     create_backing_track_with_speed_scaling,
 )
@@ -45,7 +44,7 @@ def soundscape_auto(
     Generate a soundscape by automatically selecting notes based on movement speed.
     
     For each event, randomly samples a note from a major scale (C, D, E, F, G, A, B).
-    Front feet sample from C6 to G7, while back feet sample from C5 to G6 (one
+    Front feet sample from C5 to B7, while back feet sample from C4 to B6 (one
     octave lower). The sampling is weighted by speed: higher relative speeds
     increase the probability of selecting higher notes using a normal distribution.
     
@@ -110,11 +109,9 @@ def soundscape_auto(
     if not input_video_path.exists():
         raise FileNotFoundError(f"Input Video file not found: {input_video_path}")
     
-    # Load video
     print(f"Loading video: {input_video_path}")
     video = VideoFileClip(str(input_video_path))
     
-    # Get FPS
     video_fps = video.fps
     print(f"Video FPS: {video_fps}")
     print(f"Video duration: {video.duration:.2f} seconds")
@@ -124,8 +121,6 @@ def soundscape_auto(
     if not notes_folder.exists():
         raise FileNotFoundError(f"Notes folder not found: {notes_folder}")
     
-    # Define major scale notes for back feet (C5 to G6) and front feet (C6 to G7)
-    # Major scale pattern: C, D, E, F, G, A, B repeated across octaves
     back_feet_notes = ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6", "D6", "E6", "F6", "G6", "A6", "B6"]
     front_feet_notes = ["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6", "D6", "E6", "F6", "G6", "A6", "B6", "C7", "D7", "E7", "F7", "G7", "A7", "B7"]
     
@@ -152,14 +147,11 @@ def soundscape_auto(
     
     print(f"Loaded {len(back_feet_files)} back feet notes, {len(front_feet_files)} front feet notes")
     
-    # Calculate ABSOLUTE speed array (footfalls per window, not normalized)
     results_dict = {'events': events_dict}
     speed_array = get_speed_absolute(results_dict, window=speed_window)
     
-    # Print speed statistics to help choose thresholds
     print_speed_stats(speed_array, fps=video_fps)
     
-    # Show/save speed plot if requested
     if show_speed_plot or speed_plot_path:
         plot_speed_array(
             speed_array, 
@@ -169,33 +161,27 @@ def soundscape_auto(
             threshold=speed_threshold
         )
     
-    # Create audio clips for all events from all individuals
     all_audio_clips = []
     
-    # Iterate through all individuals
     for (scorer, individual), event_dict in events_dict.items():
         print(f"\n{'='*60}")
         print(f"Processing individual: {individual} (scorer: {scorer})")
         print(f"{'='*60}")
         
-        # Iterate through each event type for this individual
         for event_name, strike_frames in event_dict.items():
             if len(strike_frames) == 0:
                 continue
             
-            # Convert frame numbers to timestamps
             strike_times = [frame_to_timestamp(frame, video_fps) for frame in strike_frames]
             
             # Determine if this is a front or back foot event
             is_front_foot = event_name.startswith('front_')
             note_files = front_feet_files if is_front_foot else back_feet_files
             
-            # Create audio clips for each strike with speed-based note selection
             event_audio_clips = []
-            note_selections = []  # Track selections for summary
+            reversed_count = 0
             
             for frame, strike_time in zip(strike_frames, strike_times):
-                # Get absolute speed for this frame (footfalls per window)
                 if frame < len(speed_array):
                     speed = speed_array[frame]
                 else:
@@ -215,44 +201,33 @@ def soundscape_auto(
                 max_center = len(note_files) - 1 - std_dev
                 center_index = min_center + speed_normalized * (max_center - min_center)
                 
-                # Sample note index using normal distribution
                 sampled_index = np.random.normal(center_index, std_dev)
                 
-                # Clamp to valid range and convert to integer
                 sampled_index = int(np.clip(sampled_index, 0, len(note_files) - 1))
                 
-                # Select note file
                 note_path = note_files[sampled_index]
                 
-                # Check if we should reverse the audio (absolute speed crosses threshold)
                 should_reverse = (speed_threshold is not None and speed >= speed_threshold)
-                note_selections.append((speed, note_path.name, should_reverse))
+                reversed_count += should_reverse
                 
-                # Load note file and create audio clip
                 original_clip = AudioFileClip(str(note_path))                
                 
-                # Step 1: Reverse first (if needed) - operates on full clip
                 if should_reverse:
                     note_clip = audio_time_mirror(original_clip, file_path=note_path)
                 else:
                     note_clip = original_clip
                 
-                # Step 3: Position the clip at strike_time
                 note_clip = note_clip.with_start(strike_time)
                 
                 event_audio_clips.append(note_clip)
            
-            # Summary for this event
-            if len(note_selections) > 0:
-                reversed_count = sum(1 for _, _, r in note_selections if r)
-                reverse_info = f", {reversed_count} reversed" if speed_threshold is not None and reversed_count > 0 else ""
-                print(f"    {event_name}: {len(event_audio_clips)} clips{reverse_info}")
+            reverse_info = f", {reversed_count} reversed" if reversed_count else ""
+            print(f"    {event_name}: {len(event_audio_clips)} clips{reverse_info}")
             
             all_audio_clips.extend(event_audio_clips)
     
     print(f"\nTotal audio clips created: {len(all_audio_clips)}")
     
-    # Prepare backing track with speed scaling if provided
     backing_track_clip = None
     if backing_track_path is not None:
         backing_track_path_obj = Path(backing_track_path)
@@ -276,12 +251,10 @@ def soundscape_auto(
     # Combine all audio sources: backing track, original video audio, and strike sounds
     audio_clips_to_composite = []
     
-    # Add backing track first (lowest layer)
     if backing_track_clip is not None:
         audio_clips_to_composite.append(backing_track_clip)
         print(f"Adding backing track: {backing_track_clip.duration:.2f}s")
     
-    # Add original video audio if present
     if video.audio is not None:
         audio_clips_to_composite.append(video.audio)
         print(f"Adding original video audio: {video.audio.duration:.2f}s")
@@ -289,14 +262,12 @@ def soundscape_auto(
     # Add all strike sounds
     audio_clips_to_composite.extend(all_audio_clips)
     
-    # Create final composite audio
     print(f"\nCompositing {len(audio_clips_to_composite)} audio clips...")
     if len(audio_clips_to_composite) > 0:
         final_audio = CompositeAudioClip(audio_clips_to_composite)
     else:
         final_audio = None
     
-    # Set the audio to the video
     if final_audio is not None:
         final_video = video.with_audio(final_audio)
     else:
@@ -307,7 +278,6 @@ def soundscape_auto(
     else:
         output_path = Path(output_path)
     
-    # Write the final video
     print(f"\nWriting output video to: {output_path}")
     final_video.write_videofile(
         str(output_path),
@@ -316,7 +286,6 @@ def soundscape_auto(
         fps=video_fps
     )
     
-    # Clean up
     final_video.close()
     video.close()
     for clip in all_audio_clips:
