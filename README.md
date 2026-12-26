@@ -631,7 +631,7 @@ quadrophonic/
 - DeepLabCut 3.0.0rc13
 - PyTorch 2.9.1 (with CUDA support)
 - MoviePy 2.2.1
-- Pandas 3.0.0rc0
+- Pandas 3.0.6
 - NumPy 1.26.4
 - SciPy 1.17.0rc1
 - Matplotlib 3.8.4
