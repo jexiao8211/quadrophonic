@@ -36,6 +36,7 @@ The pipeline is designed to be flexible: you can start from any stage if you alr
 - Conda (Miniconda or Anaconda)
 - CUDA-capable GPU (recommended for pose estimation, but not required)
 - Windows, Linux, or macOS
+- On Windows, the [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) (`simpleaudio` and `vispy` have no ready-made Python 3.12 build, so pip compiles them)
 
 ### Setup
 
