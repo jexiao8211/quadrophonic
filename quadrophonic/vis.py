@@ -1,6 +1,5 @@
 import matplotlib.pyplot as plt
 import pandas as pd
-import numpy as np
 from typing import List, Optional
 
 
@@ -33,13 +32,11 @@ def plot_bodyparts_position(pose_data: pd.DataFrame,
     fig : matplotlib.figure.Figure
         The figure object
     """
-    # Get scorer and individual if not provided
     if scorer is None:
         scorer = pose_data.columns.get_level_values(0).unique()[0]
     if individual is None:
         individual = pose_data.columns.get_level_values(1).unique()[0]
     
-    # Create figure with subplots: one row per bodypart, two columns (X and Y)
     n_bodyparts = len(bodyparts)
     fig, axes = plt.subplots(n_bodyparts, 2, figsize=(figsize[0], figsize[1] * n_bodyparts))
     
@@ -47,24 +44,19 @@ def plot_bodyparts_position(pose_data: pd.DataFrame,
     if n_bodyparts == 1:
         axes = axes.reshape(1, -1)
     
-    # Plot each bodypart
     for idx, bodypart in enumerate(bodyparts):
         try:
-            # Extract coordinates using MultiIndex slicing
             x_data = pose_data[(scorer, individual, bodypart, 'x')]
             y_data = pose_data[(scorer, individual, bodypart, 'y')]
             likelihood_data = pose_data[(scorer, individual, bodypart, 'likelihood')]
             
-            # Get frames
             frames = x_data.index.values
             
-            # Filter by likelihood
             valid_mask = likelihood_data.values >= min_likelihood
             x_valid = x_data.values[valid_mask]
             y_valid = y_data.values[valid_mask]
             frames_valid = frames[valid_mask]
             
-            # Plot X position
             axes[idx, 0].plot(frames_valid, x_valid, 'b-', linewidth=1.5, alpha=0.7, label='x position')
             axes[idx, 0].set_xlabel('Frame')
             axes[idx, 0].set_ylabel('X Position (pixels)')

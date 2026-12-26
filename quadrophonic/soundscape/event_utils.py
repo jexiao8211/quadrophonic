@@ -33,7 +33,6 @@ def get_speed_absolute(results: dict, window: int = 30) -> np.ndarray:
     if 'events' not in results:
         raise ValueError("Please enter in a valid results_ dictionary")
     
-    # Collect all footfall frames
     foot_falls = []
     for (scorer, individual), event_dict in results['events'].items():
         for foot, frames in event_dict.items():
@@ -46,7 +45,6 @@ def get_speed_absolute(results: dict, window: int = 30) -> np.ndarray:
     foot_falls.sort()
     max_frame = foot_falls[-1]
     
-    # Create binary array marking footfall frames
     footfall_binary = np.zeros(max_frame + 1, dtype=float)
     for f in foot_falls:
         footfall_binary[f] = 1.0
@@ -54,7 +52,6 @@ def get_speed_absolute(results: dict, window: int = 30) -> np.ndarray:
     # Create rolling window kernel (uniform weights)
     kernel = np.ones(window)
     
-    # Apply rolling sum using convolution (centered window)
     rolling_count = np.convolve(footfall_binary, kernel, mode='same')
     
     return rolling_count
@@ -89,14 +86,12 @@ def plot_speed_array(
         The figure object (useful for further customization)
     """
     
-    # Convert frames to seconds
     time_seconds = np.arange(len(speed_array)) / fps
     
     fig, ax = plt.subplots(figsize=(12, 4))
     ax.plot(time_seconds, speed_array, linewidth=0.8, color='steelblue')
     ax.fill_between(time_seconds, speed_array, alpha=0.3, color='steelblue')
     
-    # Add threshold line if provided
     if threshold is not None:
         ax.axhline(y=threshold, color='red', linestyle='--', linewidth=1.5, 
                    label=f'Threshold: {threshold}')
@@ -109,7 +104,6 @@ def plot_speed_array(
     ax.set_ylim(0, None)
     ax.grid(True, alpha=0.3)
     
-    # Add stats annotation
     stats_text = f"Min: {np.min(speed_array):.1f}  Max: {np.max(speed_array):.1f}  Mean: {np.mean(speed_array):.1f}"
     ax.text(0.02, 0.98, stats_text, transform=ax.transAxes, fontsize=9,
             verticalalignment='top', bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))

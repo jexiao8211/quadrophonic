@@ -131,9 +131,7 @@ class SoundScapeGenerator(ABC):
             Path to the output video file
         """
         pass
-    
 
-# =============== PIPELINE CLASS =============== #
 
 class EventDetectionPipeline:
     """
@@ -261,7 +259,6 @@ class EventDetectionPipeline:
             - 'output_paths': Dict of paths to saved files (if output_dir provided)
             - 'metadata': Pipeline execution metadata
         """
-        # Setup output directory structure
         output_paths = {}
         if output_dir is not None:
             output_dir = Path(output_dir)
@@ -272,10 +269,6 @@ class EventDetectionPipeline:
         run_postprocessing = False
         run_event_extraction = False
         run_soundscape = len(self.soundscape_generators) > 0
-        
-        # Resolve input video path for soundscape
-        soundscape_video_path = None
-        pose_est_video_path = None
         
         # === STAGE DETECTION ===
         # Priority: events > postprocessed_data > pose_data > video_path
@@ -336,11 +329,6 @@ class EventDetectionPipeline:
                 **pose_kwargs
             )
             
-            # Find the generated labeled video
-            if pose_output_dir is not None:
-                pose_est_video_path = self._find_pose_est_video(video_path, pose_output_dir)
-            
-            # Save pose data
             if output_paths.get('pose_estimation'):
                 pose_data_file = output_paths['pose_estimation'] / 'pose_data.h5'
                 self._pose_data.to_hdf(pose_data_file, key='pose_data')
@@ -356,7 +344,6 @@ class EventDetectionPipeline:
                     self._postprocessed_data, **postproc_kwargs
                 )
             
-            # Save postprocessed data
             if output_paths.get('postprocessing'):
                 postproc_file = output_paths['postprocessing'] / 'postprocessed_data.h5'
                 self._postprocessed_data.to_hdf(postproc_file, key='postprocessed_data')
@@ -384,7 +371,6 @@ class EventDetectionPipeline:
                     for event_type, frame_numbers in event_dict.items()
                 }
             
-            # Save events
             if output_paths.get('events'):
                 events_file = output_paths['events'] / 'events.json'
                 self._save_events(self._event_results, events_file)
@@ -394,11 +380,9 @@ class EventDetectionPipeline:
         # Stage 4: Soundscape Generation
         self._soundscape_results = {}
         if run_soundscape and self._event_results:
-            # Resolve soundscape input video
             soundscape_video_path = self._resolve_soundscape_video(
                 soundscape_input_video,
                 video_path,
-                pose_est_video_path,
                 output_paths.get('pose_estimation')
             )
             
@@ -428,7 +412,6 @@ class EventDetectionPipeline:
                         output_paths[f'soundscape_{gen_name}'] = gen_output_path
                         print(f"📁 Saved soundscape: {gen_output_path}")
         
-        # Return results
         return {
             'pose_data': self._pose_data,
             'postprocessed_data': self._postprocessed_data,
@@ -501,7 +484,6 @@ class EventDetectionPipeline:
             
             results.append(result)
         
-        # Print summary
         successful = sum(1 for r in results if r.get('success', False))
         print(f"\n{'='*60}")
         print(f"Batch complete: {successful}/{len(video_paths)} successful")
@@ -531,28 +513,24 @@ class EventDetectionPipeline:
         output_dir.mkdir(parents=True, exist_ok=True)
         saved_paths = {}
         
-        # Save pose data
         if results.get('pose_data') is not None:
             pose_file = output_dir / 'pose_data.h5'
             results['pose_data'].to_hdf(pose_file, key='pose_data')
             saved_paths['pose_data'] = pose_file
             print(f"📁 Saved pose data: {pose_file}")
         
-        # Save postprocessed data
         if results.get('postprocessed_data') is not None:
             postproc_file = output_dir / 'postprocessed_data.h5'
             results['postprocessed_data'].to_hdf(postproc_file, key='postprocessed_data')
             saved_paths['postprocessed_data'] = postproc_file
             print(f"📁 Saved postprocessed data: {postproc_file}")
         
-        # Save events
         if results.get('events'):
             events_file = output_dir / 'events.json'
             self._save_events(results['events'], events_file)
             saved_paths['events'] = events_file
             print(f"📁 Saved events: {events_file}")
         
-        # Save metadata
         if results.get('metadata'):
             metadata_file = output_dir / 'metadata.json'
             with open(metadata_file, 'w') as f:
@@ -580,22 +558,18 @@ class EventDetectionPipeline:
         output_dir = Path(output_dir)
         results = {}
         
-        # Load pose data
         pose_file = output_dir / 'pose_data.h5'
         if pose_file.exists():
             results['pose_data'] = pd.read_hdf(pose_file)
         
-        # Load postprocessed data
         postproc_file = output_dir / 'postprocessed_data.h5'
         if postproc_file.exists():
             results['postprocessed_data'] = pd.read_hdf(postproc_file)
         
-        # Load events
         events_file = output_dir / 'events.json'
         if events_file.exists():
-            results['events'] = EventDetectionPipeline._load_events_static(events_file)
+            results['events'] = EventDetectionPipeline._load_events(events_file)
         
-        # Load metadata
         metadata_file = output_dir / 'metadata.json'
         if metadata_file.exists():
             with open(metadata_file, 'r') as f:
@@ -630,13 +604,9 @@ class EventDetectionPipeline:
         else:
             raise ValueError(f"Unsupported file format: {path.suffix}. Use .h5 or .csv")
     
-    def _load_events(self, path: Union[str, Path]) -> Dict[str, Any]:
-        """Load events from JSON file."""
-        return self._load_events_static(path)
-    
     @staticmethod
-    def _load_events_static(path: Union[str, Path]) -> Dict[str, Any]:
-        """Load events from JSON file (static version)."""
+    def _load_events(path: Union[str, Path]) -> Dict[str, Any]:
+        """Load events from JSON file."""
         path = Path(path)
         with open(path, 'r') as f:
             raw_events = json.load(f)
@@ -681,7 +651,6 @@ class EventDetectionPipeline:
         self,
         soundscape_input_video: Optional[Union[str, Path, Literal["raw", "pose_est"]]],
         video_path: Optional[Union[str, Path]],
-        pose_est_video_path: Optional[Path],
         pose_est_dir: Optional[Path]
     ) -> Optional[Path]:
         """Resolve the video path to use for soundscape generation."""
@@ -699,8 +668,6 @@ class EventDetectionPipeline:
         
         if soundscape_input_video == "pose_est":
             # Try to find pose estimation video
-            if pose_est_video_path is not None:
-                return pose_est_video_path
             if pose_est_dir is not None and video_path is not None:
                 found = self._find_pose_est_video(video_path, pose_est_dir)
                 if found:
@@ -718,14 +685,11 @@ class EventDetectionPipeline:
     
     def _find_pose_est_video(
         self, 
-        video_path: Optional[Union[str, Path]], 
+        video_path: Union[str, Path], 
         output_dir: Union[str, Path]
     ) -> Optional[Path]:
         """Find the labeled video file created by pose estimation."""
         output_dir = Path(output_dir)
-        
-        if not output_dir.exists():
-            return None
         
         # DeepLabCut creates files like: {video_name}_{model_info}_labeled_before_adapt.mp4
         labeled_pattern = "*_labeled*.mp4"
@@ -734,13 +698,12 @@ class EventDetectionPipeline:
         if not labeled_videos:
             return None
         
-        # If video_path provided, try to match by video stem
-        if video_path is not None:
-            video_path = Path(video_path)
-            video_stem = video_path.stem
-            matching = [v for v in labeled_videos if video_stem in v.stem]
-            if matching:
-                return matching[0]
+        # Try to match by video stem
+        video_path = Path(video_path)
+        video_stem = video_path.stem
+        matching = [v for v in labeled_videos if video_stem in v.stem]
+        if matching:
+            return matching[0]
         
         return labeled_videos[0]
     

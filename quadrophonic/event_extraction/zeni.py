@@ -61,9 +61,7 @@ def zeni_algorithm(pose_data_with_rel,
     for scorer in scorers:
         for individual in individuals:
 
-            # Initialize nested dictionaries for this combination
-            if (scorer, individual) not in strikes:
-                strikes[(scorer, individual)] = {}
+            strikes[(scorer, individual)] = {}
 
             # GET ORIENTATION DATA
             # Use the difference between front (back_base) and back (tail_base) to determine orientation
@@ -80,7 +78,6 @@ def zeni_algorithm(pose_data_with_rel,
             front_x_filtered[front_errors] = np.nan
             back_x_filtered[back_errors] = np.nan
             
-            # Fill NaN values
             front_x_filled = front_x_filtered.ffill().bfill()
             back_x_filled = back_x_filtered.ffill().bfill()
             
@@ -108,12 +105,9 @@ def zeni_algorithm(pose_data_with_rel,
             # For each paw
             for rel_paw in rel_paws:
                 event_name = rel_paw.replace('_rel', '_strike')
-                # Extract relative x and y coordinates
                 x = pose_data_with_rel[(scorer, individual, rel_paw, 'x')]
-                y = pose_data_with_rel[(scorer, individual, rel_paw, 'y')]
 
-                # Check if we have valid data
-                if y.isna().all() or x.isna().all():
+                if x.isna().all():
                     print(f'No valid data available for {rel_paw}')
                     continue
 
@@ -121,10 +115,6 @@ def zeni_algorithm(pose_data_with_rel,
                 x_smooth = pd.Series(
                     uniform_filter1d(x.values, size=smooth_window_size),
                     index=x.index
-                )
-                y_smooth = pd.Series(
-                    uniform_filter1d(y.values, size=smooth_window_size),
-                    index=y.index
                 )
 
                 # Transform x to body-relative coordinate system
@@ -151,9 +141,7 @@ def zeni_algorithm(pose_data_with_rel,
                     visualize_zeni_steps(
                         event_name=event_name,
                         x=x,
-                        y=y,
                         x_smooth=x_rel_smooth,
-                        y_smooth=y_smooth,
                         forward_maxima=forward_maxima,
                         forward_sign=forward_sign
                     )
@@ -162,14 +150,10 @@ def zeni_algorithm(pose_data_with_rel,
 
 def visualize_zeni_steps(event_name,
                          x,
-                         y,
                          x_smooth,
-                         y_smooth,
                          forward_maxima,
-                         forward_sign,
-                         figsize=(20,12)):
-    # Create visualization
-    fig = plt.figure(figsize=figsize)
+                         forward_sign):
+    fig = plt.figure(figsize=(20, 12))
     gs = gridspec.GridSpec(2, 3, figure=fig, hspace=0.4, wspace=0.3)
     fig.suptitle(f'{event_name} - Simplified Zeni Algorithm Visualization', 
                 fontsize=16, fontweight='bold', y=0.995)

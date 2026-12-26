@@ -1,9 +1,3 @@
-"""
-Concrete implementations for the event detection pipeline.
-
-These classes wrap existing functions to make them compatible with the pipeline.
-"""
-
 from quadrophonic.pipeline import Postprocessor
 import pandas as pd
 import numpy as np
@@ -85,13 +79,10 @@ class ErrorPostprocessor(Postprocessor):
             Pose data with errors corrected (NaN values filled)
         """
 
-        # Create a copy to avoid modifying the original
         corrected_data = pose_data.copy()
         
-        # Collect all error masks
         error_masks = []
         
-        # Run velocity error detection if enabled
         if self.use_velocity:
             velocity_mask = detect_velocity_errors(
                 pose_data,
@@ -100,7 +91,6 @@ class ErrorPostprocessor(Postprocessor):
             )
             error_masks.append(velocity_mask)
         
-        # Run likelihood error detection if enabled
         if self.use_likelihood:
             likelihood_mask = detect_likelihood_errors(
                 pose_data,
@@ -109,7 +99,6 @@ class ErrorPostprocessor(Postprocessor):
             )
             error_masks.append(likelihood_mask)
         
-        # Run distance error detection if enabled
         if self.use_distance:
             distance_mask = detect_distance_errors(
                 pose_data,
@@ -163,7 +152,6 @@ class ErrorPostprocessor(Postprocessor):
                     except (KeyError, IndexError):
                         continue
         
-        # Apply forward fill, then backward fill
         corrected_data = corrected_data.ffill()
         corrected_data = corrected_data.bfill()
         
@@ -193,4 +181,4 @@ class RelativePawPositionPostprocessor(Postprocessor):
         pd.DataFrame
             Pose data with relative position columns added
         """
-        return paw_to_relative_position(pose_data, append_to_df=True)
+        return paw_to_relative_position(pose_data)

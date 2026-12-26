@@ -49,10 +49,8 @@ def audio_time_mirror(clip, file_path=None):
                 # Mono: add channel dimension
                 audio_array = audio_array[:, np.newaxis]
             
-            # Reverse along time axis (axis 0)
             reversed_array = np.flip(audio_array, axis=0).copy()
             
-            # Create AudioArrayClip using the original clip's fps
             from moviepy.audio.AudioClip import AudioArrayClip
             return AudioArrayClip(reversed_array, fps=fps)
             
@@ -121,13 +119,11 @@ def create_backing_track(backing_track_path, video_duration, volume=1.0):
     if not backing_track_path.exists():
         raise FileNotFoundError(f"Backing track file not found: {backing_track_path}")
     
-    # Load the backing track
     backing_clip = AudioFileClip(str(backing_track_path))
     backing_duration = backing_clip.duration
     
     print(f"Loading backing track: {backing_duration:.2f}s")
     
-    # If backing track is shorter, loop it
     if backing_duration < video_duration:
         num_loops = int(video_duration / backing_duration) + 1
         print(f"  Looping {num_loops}x to match video")
@@ -140,12 +136,10 @@ def create_backing_track(backing_track_path, video_duration, volume=1.0):
         # Leave the original open: every loop still reads from it
         backing_clip = looped_clip
     
-    # If backing track is longer, crop it
     if backing_clip.duration > video_duration:
         print(f"  Cropping to {video_duration:.2f}s")
         backing_clip = backing_clip.with_end(video_duration)
     
-    # Apply volume adjustment if needed
     if volume != 1.0:
         backing_clip = backing_clip.with_volume_scaled(volume)
         print(f"  Volume: {volume * 100:.0f}%")
@@ -227,7 +221,6 @@ def create_backing_track_with_speed_scaling(
     else:
         audio_array = raw_audio.astype(np.float32)
     
-    # Ensure 2D (samples, channels)
     if len(audio_array.shape) == 1:
         audio_array = audio_array[:, np.newaxis]
     
@@ -236,7 +229,6 @@ def create_backing_track_with_speed_scaling(
     # Calculate how many samples we need for video duration
     n_samples_needed = int(np.round(video_duration * backing_fps))
     
-    # If backing track is shorter than video, loop it
     if len(audio_array) < n_samples_needed:
         num_loops = (n_samples_needed // len(audio_array)) + 1
         print(f"  Looping {num_loops}x to match video duration")
@@ -244,11 +236,9 @@ def create_backing_track_with_speed_scaling(
     elif backing_duration > video_duration:
         print(f"  Cropping to {video_duration:.2f}s")
     
-    # Crop to exact video duration
     audio_array = audio_array[:n_samples_needed]
     
     # Calculate volume scaling for each audio sample
-    # Generate time points for each sample
     sample_times = np.linspace(0, video_duration, len(audio_array))
     frame_numbers = (sample_times * video_fps).astype(int)
     frame_numbers = np.clip(frame_numbers, 0, len(speed_array) - 1)
@@ -272,8 +262,7 @@ def create_backing_track_with_speed_scaling(
     print(f"  Volume range: {np.min(volume_multipliers):.2f}x - {np.max(volume_multipliers):.2f}x (mean: {np.mean(volume_multipliers):.2f}x)")
     
     # Apply volume scaling to audio array
-    if audio_array.shape[1] >= 1:
-        volume_multipliers = volume_multipliers[:, np.newaxis]
+    volume_multipliers = volume_multipliers[:, np.newaxis]
     
     scaled_audio_array = audio_array * volume_multipliers
     
@@ -285,8 +274,6 @@ def create_backing_track_with_speed_scaling(
     max_abs_value = np.max(np.abs(scaled_audio_array))
     if max_abs_value > 1.0:
         scaled_audio_array = scaled_audio_array / max_abs_value
-    else:
-        scaled_audio_array = np.clip(scaled_audio_array, -1.0, 1.0)
     
     # Convert to int16 and write to temporary WAV file
     scaled_audio_int16 = (scaled_audio_array * 32767).astype(np.int16)
@@ -333,10 +320,8 @@ def create_sound_clip(sound_path, duration, start_time, video_duration, volume=1
     if start_time >= video_duration:
         return None
     
-    # Load the sound file
     sound_clip = AudioFileClip(str(sound_path))
     
-    # Trim sound if it would exceed video duration
     end_time = min(start_time + duration, video_duration)
     actual_duration = end_time - start_time
     
@@ -344,17 +329,13 @@ def create_sound_clip(sound_path, duration, start_time, video_duration, volume=1
         sound_clip.close()
         return None
     
-    # Trim sound to fit within video if needed
     if actual_duration < sound_clip.duration:
-        original_clip = sound_clip
         sound_clip = sound_clip.with_end(actual_duration)
-        # Don't close original_clip here - subclipped clip may still need it
+        # Don't close the untrimmed clip here - the trimmed one may still need it
         # It will be garbage collected when sound_clip is no longer referenced
     
-    # Position the clip at start_time
     sound_clip = sound_clip.with_start(start_time)
     
-    # Apply volume adjustment if needed
     if volume != 1.0:
         sound_clip = sound_clip.with_volume_scaled(volume)
     

@@ -349,7 +349,7 @@ ss_auto = quadrophonic.SoundScapeAuto(
 ```
 
 **Features:**
-- Front feet sample from higher octave (C6-G7) than back feet (C5-G6)
+- Front feet sample one octave higher (C5-B7) than back feet (C4-B6)
 - Speed-based note selection using normal distribution
 - Audio reversal when speed exceeds threshold
 - Dynamic backing track volume scaling with speed
